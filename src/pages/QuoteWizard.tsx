@@ -5,7 +5,7 @@ import { Field, MoneyInput, Spinner } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { ITEM_KIND_LABELS, PAYMENT_METHOD_LABELS } from '../lib/constants';
 import { createQuote, getQuote, listCatalog, updateQuote, type QuotePayload } from '../lib/db';
-import { calcSubtotal, calcTotal, formatBRL, formatInstallments } from '../lib/money';
+import { calcSubtotal, calcTotal, formatBRL, formatInstallments, subtotalsByKind } from '../lib/money';
 import { formatPlate } from '../lib/plate';
 import { sortItemsByKind, type CatalogItem, type ItemKind } from '../lib/types';
 
@@ -101,6 +101,9 @@ export default function QuoteWizard() {
   }, [itemModalOpen]);
 
   const subtotalCents = useMemo(() => calcSubtotal(items), [items]);
+  const kindSubtotals = useMemo(() => subtotalsByKind(items), [items]);
+  const showKindSubtotals =
+    items.some((it) => it.kind === 'produto') && items.some((it) => it.kind === 'servico');
   const discountCents = discountKind === 'desconto' ? discountValueCents : -discountValueCents;
   const rawTotalCents = subtotalCents - discountCents;
   const totalCents = calcTotal(subtotalCents, discountCents);
@@ -444,6 +447,18 @@ export default function QuoteWizard() {
               <strong>{formatBRL(Math.round(it.quantity * it.unitPriceCents))}</strong>
             </div>
           ))}
+          {showKindSubtotals && (
+            <>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+                <span className="muted">Subtotal produtos</span>
+                <span>{formatBRL(kindSubtotals.produto)}</span>
+              </div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+                <span className="muted">Subtotal serviços</span>
+                <span>{formatBRL(kindSubtotals.servico)}</span>
+              </div>
+            </>
+          )}
           {discountCents !== 0 && (
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
               <span>{discountCents > 0 ? 'Desconto' : 'Acréscimo'}</span>

@@ -5,7 +5,7 @@ import { Spinner } from '../components/ui';
 import { useAuth } from '../lib/auth';
 import { PAYMENT_METHOD_LABELS, STATUSES, STATUS_ORDER } from '../lib/constants';
 import { deleteQuote, duplicateQuote, getQuote, setQuoteStatus } from '../lib/db';
-import { calcSubtotal, formatBRL, formatInstallments } from '../lib/money';
+import { calcSubtotal, formatBRL, formatInstallments, subtotalsByKind } from '../lib/money';
 import { canShareFiles, fetchImageAsDataUrl, quotePdfBlob, shareQuotePdf } from '../lib/pdfActions';
 import type { QuotePdfData } from '../lib/pdf';
 import { sortItemsByKind, toPublicCompany, type Quote, type QuoteStatus } from '../lib/types';
@@ -69,6 +69,10 @@ export default function QuoteDetail() {
 
   const publicUrl = `${window.location.origin}/o/${quote.shareToken}`;
   const subtotalCents = calcSubtotal(quote.items);
+  const kindSubtotals = subtotalsByKind(quote.items);
+  const hasProducts = quote.items.some((it) => it.kind === 'produto');
+  const hasServices = quote.items.some((it) => it.kind === 'servico');
+  const showKindSubtotals = hasProducts && hasServices;
 
   async function buildPdfData(): Promise<QuotePdfData> {
     const logoDataUrl = company!.logoUrl ? await fetchImageAsDataUrl(company!.logoUrl) : undefined;
@@ -228,6 +232,18 @@ export default function QuoteDetail() {
             <strong>{formatBRL(Math.round(it.quantity * it.unitPriceCents))}</strong>
           </div>
         ))}
+        {showKindSubtotals && (
+          <>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+              <span className="muted">Subtotal produtos</span>
+              <span>{formatBRL(kindSubtotals.produto)}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+              <span className="muted">Subtotal serviços</span>
+              <span>{formatBRL(kindSubtotals.servico)}</span>
+            </div>
+          </>
+        )}
         {quote.discountCents !== 0 && (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
