@@ -70,11 +70,19 @@ describe('buildQuoteDocDefinition', () => {
     expect(json.indexOf('Pastilha de freio')).toBeLessThan(json.indexOf('Troca de óleo'));
     expect(json.indexOf('"Produtos"')).toBeLessThan(json.indexOf('"Serviços"'));
   });
-  it('não mostra subtítulos de grupo quando só há um tipo de item', () => {
+  it('mostra subtotais de produtos e serviços quando há os dois tipos', () => {
+    expect(json).toContain('Subtotal produtos');
+    expect(json).toContain('Subtotal serviços');
+    // produto: 2 × R$ 675,00 = R$ 1.350,00 · serviço: R$ 150,00
+    expect(json).toContain('1.350,00');
+  });
+  it('não mostra subtotais por tipo quando só há um tipo de item', () => {
     const onlyServices: QuoteItem[] = [{ kind: 'servico', description: 'Troca de óleo', quantity: 1, unitPriceCents: 15000 }];
     const def2 = buildQuoteDocDefinition({ quote: { ...quote, items: onlyServices }, company });
     const json2 = JSON.stringify(def2);
     expect(json2).not.toContain('"Produtos"');
     expect(json2).not.toContain('"Serviços"');
+    expect(json2).not.toContain('Subtotal produtos');
+    expect(json2).not.toContain('Subtotal serviços');
   });
 });

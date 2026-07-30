@@ -60,15 +60,24 @@ export function buildQuoteDocDefinition({ quote, company, logoDataUrl }: QuotePd
   const services = quote.items.filter((it) => it.kind === 'servico');
   const hasBothKinds = products.length > 0 && services.length > 0;
   const groupTitle = (text: string): Content => ({ text, fontSize: 10, bold: true, color: primary, margin: [0, 8, 0, 4] });
+  const groupSubtotal = (label: string, cents: number): Content => ({
+    columns: [
+      { text: `Subtotal ${label}`, alignment: 'right', fontSize: 9, color: '#555555' },
+      { text: formatBRL(cents), alignment: 'right', width: 110, fontSize: 9, color: '#555555' },
+    ],
+    margin: [0, 4, 0, 0],
+  });
 
   const itemsContent: Content[] = [];
   if (products.length) {
     if (hasBothKinds) itemsContent.push(groupTitle('Produtos'));
     itemsContent.push(itemsTable(products));
+    if (hasBothKinds) itemsContent.push(groupSubtotal('produtos', calcSubtotal(products)));
   }
   if (services.length) {
     if (hasBothKinds) itemsContent.push(groupTitle('Serviços'));
     itemsContent.push(itemsTable(services));
+    if (hasBothKinds) itemsContent.push(groupSubtotal('serviços', calcSubtotal(services)));
   }
 
   const totalRows: Content[] = [];

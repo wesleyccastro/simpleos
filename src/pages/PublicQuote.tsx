@@ -4,7 +4,7 @@ import { EmptyState, Spinner } from '../components/ui';
 import { useToast } from '../components/toast';
 import { PAYMENT_METHOD_LABELS } from '../lib/constants';
 import { getPublicQuote, type PublicQuote as PublicQuoteData } from '../lib/db';
-import { calcSubtotal, formatBRL, formatInstallments } from '../lib/money';
+import { calcSubtotal, formatBRL, formatInstallments, subtotalsByKind } from '../lib/money';
 import { downloadQuotePdf, fetchImageAsDataUrl } from '../lib/pdfActions';
 import { sortItemsByKind } from '../lib/types';
 
@@ -35,6 +35,9 @@ export default function PublicQuote() {
 
   const { quote, company } = data;
   const subtotalCents = calcSubtotal(quote.items);
+  const kindSubtotals = subtotalsByKind(quote.items);
+  const showKindSubtotals =
+    quote.items.some((it) => it.kind === 'produto') && quote.items.some((it) => it.kind === 'servico');
   const installmentText =
     quote.paymentTerms.installments > 1 ? formatInstallments(quote.totalCents, quote.paymentTerms.installments) : null;
 
@@ -89,6 +92,18 @@ export default function PublicQuote() {
             <strong>{formatBRL(Math.round(it.quantity * it.unitPriceCents))}</strong>
           </div>
         ))}
+        {showKindSubtotals && (
+          <>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+              <span className="muted">Subtotal produtos</span>
+              <span>{formatBRL(kindSubtotals.produto)}</span>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>
+              <span className="muted">Subtotal serviços</span>
+              <span>{formatBRL(kindSubtotals.servico)}</span>
+            </div>
+          </>
+        )}
         {quote.discountCents !== 0 && (
           <>
             <div style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 0' }}>

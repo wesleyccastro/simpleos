@@ -7,6 +7,7 @@ import {
   fromCents,
   installments,
   lineSubtotal,
+  subtotalsByKind,
   toCents,
 } from './money';
 
@@ -47,6 +48,25 @@ describe('subtotais e total', () => {
   });
   it('nunca devolve total negativo', () => {
     expect(calcTotal(500, 1000)).toBe(0);
+  });
+});
+
+describe('subtotalsByKind', () => {
+  it('separa subtotais de produtos e serviços', () => {
+    expect(
+      subtotalsByKind([
+        { kind: 'produto', quantity: 2, unitPriceCents: 5000 },
+        { kind: 'servico', quantity: 1, unitPriceCents: 8000 },
+        { kind: 'produto', quantity: 1, unitPriceCents: 2550 },
+      ]),
+    ).toEqual({ produto: 12550, servico: 8000 });
+  });
+  it('devolve zero para um tipo sem itens', () => {
+    expect(subtotalsByKind([{ kind: 'servico', quantity: 1, unitPriceCents: 3000 }])).toEqual({
+      produto: 0,
+      servico: 3000,
+    });
+    expect(subtotalsByKind([])).toEqual({ produto: 0, servico: 0 });
   });
 });
 

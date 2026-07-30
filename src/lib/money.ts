@@ -23,6 +23,16 @@ export function calcSubtotal(items: MoneyLine[]): number {
   return items.reduce((sum, item) => sum + lineSubtotal(item), 0);
 }
 
+/** Subtotais separados por tipo (produtos e serviços), em centavos. */
+export function subtotalsByKind(
+  items: (MoneyLine & { kind: 'produto' | 'servico' })[],
+): { produto: number; servico: number } {
+  return {
+    produto: calcSubtotal(items.filter((it) => it.kind === 'produto')),
+    servico: calcSubtotal(items.filter((it) => it.kind === 'servico')),
+  };
+}
+
 export function calcTotal(subtotalCents: number, discountCents: number): number {
   return Math.max(0, subtotalCents - discountCents);
 }
